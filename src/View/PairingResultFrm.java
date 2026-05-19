@@ -1,12 +1,21 @@
 package View;
 
+import DAO.MatchDAO;
+import DAO.MatchPlayerDAO;
+import DAO.RoundDAO;
+import Model.Match;
+import Model.MatchPlayer;
+import Model.Round;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
-public class PairingResultView extends JFrame {
+public class PairingResultFrm extends JFrame implements ActionListener {
     private static final int EMPTY_ROW_COUNT = 8;
     private final JLabel lblRoundInfo = new JLabel();
     private final JLabel lblByePlayer = new JLabel("....");
@@ -14,7 +23,13 @@ public class PairingResultView extends JFrame {
     private final JButton btnCancel = new JButton("Cancel");
     private final DefaultTableModel pairingTableModel;
 
-    public PairingResultView() {
+    private Round nextRound;
+    private Round selectedRound;
+
+    public PairingResultFrm(Round selectedRound, Round nextRound) {
+        this.selectedRound = selectedRound;
+        this.nextRound = nextRound;
+        
         setTitle("Kết quả sắp xếp cặp thi đấu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
@@ -22,7 +37,7 @@ public class PairingResultView extends JFrame {
         JPanel mainPanel = new JPanel(new BorderLayout(0, 16));
         mainPanel.setBorder(new EmptyBorder(16, 20, 16, 20));
 
-        lblRoundInfo.setText("Lịch thi đấu của vòng thứ: ....");
+        lblRoundInfo.setText("Lịch thi đấu của vòng thứ: " + nextRound.getRoundNumber());
         lblRoundInfo.setFont(new Font("Serif", Font.PLAIN, 30));
 
         JPanel headerPanel = new JPanel();
@@ -69,6 +84,8 @@ public class PairingResultView extends JFrame {
         btnCancel.setFont(new Font("Serif", Font.PLAIN, 18));
         footerPanel.add(btnSave);
         footerPanel.add(btnCancel);
+        btnSave.addActionListener(this);
+        btnCancel.addActionListener(this);
 
         mainPanel.add(headerPanel, BorderLayout.NORTH);
         mainPanel.add(centerPanel, BorderLayout.CENTER);
@@ -78,39 +95,60 @@ public class PairingResultView extends JFrame {
         setPreferredSize(new Dimension(900, 700));
         pack();
         setLocationRelativeTo(null);
+
+        loadPairingResult();
     }
 
-    public void setRoundInfo(int round) {
-        lblRoundInfo.setText("Lịch thi đấu của vòng thứ: " + round);
-    }
+    public void loadPairingResult() {
+        List<Match> matchList = nextRound.getMatchList();
+        Object[][] rows = new Object[matchList.size()][2];
+        for(int i = 0; i < matchList.size(); i++) {
+            Match match = matchList.get(i);
+            rows[i][0] = match.getTableName();
 
-    public void setPairings(Object[][] rows) {
-        pairingTableModel.setRowCount(0);
-        if (rows == null || rows.length == 0) {
-            for (int i = 0; i < EMPTY_ROW_COUNT; i++) {
-                pairingTableModel.addRow(new Object[pairingTableModel.getColumnCount()]);
-            }
-            return;
+            List<MatchPlayer> matchPlayerList = match.getMatchPlayerList();
+            String player1Name = matchPlayerList.get(0).getPlayer().getName();
+            String player2Name = matchPlayerList.get(1).getPlayer().getName();
+            rows[i][1] = player1Name + " vs " + player2Name;
         }
+        setTableData(rows);
+
+        System.out.println(nextRound.getRoundNumber());
+    }
+
+    public void setTableData(Object[][] rows) {
+        pairingTableModel.setRowCount(0);
         for (Object[] row : rows) {
             pairingTableModel.addRow(row);
         }
     }
 
-    public void setByePlayer(String byePlayer) {
-        lblByePlayer.setText(byePlayer);
-    }
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        Object source = e.getSource();
+        if (source == btnSave) {
+            RoundDAO roundDAO = new RoundDAO();
+            roundDAO.addNewRound(nextRound);
+            
+            MatchDAO matchDAO = new MatchDAO();
+            matchDAO.addNewMatchList(nextRound);
 
-    public void addSaveListener(ActionListener listener) {
-        btnSave.addActionListener(listener);
-    }
+            MatchPlayerDAO matchPlayerDAO = new MatchPlayerDAO();
+            for(Match match : nextRound.getMatchList()) {
+                matchPlayerDAO.addNewMatchPlayerList(match);
+            }
 
-    public void addCancelListener(ActionListener listener) {
-        btnCancel.addActionListener(listener);
-    }
-
-    public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Lưu thành công",
+                    "Thông báo",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }else if(source == btnCancel) {
+            TemporaryStandingFrm temporaryStanding = new TemporaryStandingFrm(selectedRound);
+            temporaryStanding.setVisible(true);
+            this.dispose();
+        }
     }
 }
 

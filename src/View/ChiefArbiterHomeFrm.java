@@ -1,16 +1,18 @@
 package View;
 
+import Model.User;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.ActionListener;
+import java.awt.event.*;
 
-public class ChiefArbiterHomeFrm extends JFrame {
+public class ChiefArbiterHomeFrm extends JFrame implements ActionListener {
     private final JLabel lblFullName;
     private final JButton btnSchedule = new JButton("Schedule");
     private final JButton btnCancel = new JButton("Cancel");
 
-    public ChiefArbiterHomeFrm(String fullName) {
+    public ChiefArbiterHomeFrm(User user) {
         setTitle("Chief Arbiter Home");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
@@ -21,7 +23,7 @@ public class ChiefArbiterHomeFrm extends JFrame {
         JLabel lblHeader = new JLabel("Chief Arbiter Home", SwingConstants.CENTER);
         lblHeader.setFont(lblHeader.getFont().deriveFont(Font.BOLD, 24f));
 
-        lblFullName = new JLabel("Full name: " + fullName, SwingConstants.CENTER);
+        lblFullName = new JLabel("Full name: " + user.getFullName(), SwingConstants.CENTER);
         lblFullName.setFont(lblFullName.getFont().deriveFont(Font.PLAIN, 16f));
 
         JPanel centerPanel = new JPanel();
@@ -36,7 +38,9 @@ public class ChiefArbiterHomeFrm extends JFrame {
         btnSchedule.setPreferredSize(new Dimension(120, 36));
         btnCancel.setPreferredSize(new Dimension(120, 36));
         buttonPanel.add(btnSchedule);
+        btnSchedule.addActionListener(this);
         buttonPanel.add(btnCancel);
+        btnCancel.addActionListener(this);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
@@ -47,15 +51,24 @@ public class ChiefArbiterHomeFrm extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    public void addScheduleListener(ActionListener listener) {
-        btnSchedule.addActionListener(listener);
+    public void btnScheduleClick() {
+        SelectRoundFrm selectRoundFrm = new SelectRoundFrm();
+        selectRoundFrm.setVisible(true);
+        this.dispose();
     }
 
-    public void addCancelListener(ActionListener listener) {
-        btnCancel.addActionListener(listener);
+    public void btnCancelClick() {
+        LoginFrm loginFrm = new LoginFrm();
+        loginFrm.setVisible(true);
+        this.dispose();
     }
 
-    public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if(e.getSource() == btnSchedule) {
+            btnScheduleClick();
+        } else if(e.getSource() == btnCancel) {
+           btnCancelClick();
+        }
     }
 }

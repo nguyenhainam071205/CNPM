@@ -1,16 +1,24 @@
 package View;
 
+import DAO.RoundDAO;
+import Model.Round;
+
+import java.awt.event.ActionEvent;
+import java.util.List;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
-public class SelectRoundView extends JFrame {
+public class SelectRoundFrm extends JFrame implements ActionListener {
     private final JComboBox<String> cbRound = new JComboBox<>();
     private final JButton btnOpenSchedule = new JButton("Tiếp tục");
     private final JButton btnCancel = new JButton("Cancel");
 
-    public SelectRoundView() {
+    private List<Round> roundList;
+
+    public SelectRoundFrm() {
         setTitle("Chọn vòng đấu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
@@ -21,7 +29,7 @@ public class SelectRoundView extends JFrame {
         JLabel lblTitle = new JLabel("Chọn vòng đấu", SwingConstants.CENTER);
         lblTitle.setFont(lblTitle.getFont().deriveFont(Font.BOLD, 22f));
 
-        JPanel selectionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel selectionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         selectionPanel.add(new JLabel("Vòng đấu:"));
         cbRound.setPreferredSize(new Dimension(260, 32));
         selectionPanel.add(cbRound);
@@ -29,7 +37,7 @@ public class SelectRoundView extends JFrame {
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-        selectionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        selectionPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         centerPanel.add(lblTitle);
         centerPanel.add(Box.createVerticalStrut(18));
         centerPanel.add(selectionPanel);
@@ -38,7 +46,9 @@ public class SelectRoundView extends JFrame {
         btnOpenSchedule.setPreferredSize(new Dimension(120, 36));
         btnCancel.setPreferredSize(new Dimension(120, 36));
         buttonPanel.add(btnOpenSchedule);
+        btnOpenSchedule.addActionListener(this);
         buttonPanel.add(btnCancel);
+        btnCancel.addActionListener(this);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
@@ -47,27 +57,47 @@ public class SelectRoundView extends JFrame {
         setPreferredSize(new Dimension(520, 260));
         pack();
         setLocationRelativeTo(null);
+
+        loadRoundList();
     }
 
-    public void setRounds(String[] rounds) {
-        cbRound.setModel(new DefaultComboBoxModel<>(rounds));
+    public void loadRoundList() {
+        RoundDAO roundDAO = new RoundDAO();
+        this.roundList = roundDAO.getRoundList();
+
+        int n = this.roundList.size() + 1;
+        String[] roundNames = new String[n];
+        roundNames[0] = "Chưa có vòng đấu nào";
+        for(int i = 1; i < n; i++) {
+            String roundName = "Vòng đấu " + roundList.get(i - 1).getRoundNumber();
+            roundNames[i] = roundName;
+        }
+
+        cbRound.setModel(new DefaultComboBoxModel<>(roundNames));
     }
 
-    public int getSelectedRound() {
+    public void btnOpenScheduleClick() {
         int selectedIndex = cbRound.getSelectedIndex();
-        return Math.max(selectedIndex, 0);
+        Round selectedRound = roundList.get(selectedIndex - 1);
+
+        TemporaryStandingFrm temporaryStandingFrm = new TemporaryStandingFrm(selectedRound);
+        temporaryStandingFrm.setVisible(true);
+        this.dispose();
     }
 
-    public void addOpenScheduleListener(ActionListener listener) {
-        btnOpenSchedule.addActionListener(listener);
+    public void btnCancelClick() {
+        ChiefArbiterHomeFrm homeFrm = new ChiefArbiterHomeFrm(null);
+        homeFrm.setVisible(true);
+        this.dispose();
     }
 
-    public void addCancelListener(ActionListener listener) {
-        btnCancel.addActionListener(listener);
-    }
-
-    public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if(e.getSource() == btnOpenSchedule) {
+            btnOpenScheduleClick();
+        } else if(e.getSource() == btnCancel) {
+            btnCancelClick();
+        }
     }
 }
 

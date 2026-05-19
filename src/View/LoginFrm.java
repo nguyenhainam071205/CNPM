@@ -62,8 +62,8 @@ public class LoginFrm extends JFrame implements ActionListener {
         UserDAO userDAO = new UserDAO();
 
         boolean isSuccess = userDAO.checkLogin(user);
-        if(isSuccess) {
-            ChiefArbiterHomeFrm homeFrm = new ChiefArbiterHomeFrm(user.getFullName());
+        if(isSuccess && user.getRole().equals("Trọng tài trưởng")) {
+            ChiefArbiterHomeFrm homeFrm = new ChiefArbiterHomeFrm(user);
             homeFrm.setVisible(true);
             this.dispose();
         }
