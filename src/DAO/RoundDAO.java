@@ -14,17 +14,17 @@ public class RoundDAO extends DAO {
     }
 
     public List<Round> getRoundList() {
-        List<Round> roundList = new ArrayList<Round>();
-        String sql = "SELECT * FROM tblround ORDER BY roundNumber ASC";
+        List<Round> roundList = new ArrayList<>();
+        String sql = "select * from tblRound order by roundNumber asc";
 
         try {
-            PreparedStatement ps  = connection.prepareStatement(sql);
+            PreparedStatement ps = connection.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
+
             while(rs.next()) {
-                Round round = new Round();
-                round.setId(rs.getInt("id"));
-                round.setRoundNumber(rs.getInt("roundnumber"));
-                round.setSeasonID(rs.getInt("tblseasonid"));
+                int id = rs.getInt("id");
+                int roundNumber = rs.getInt("roundNumber");
+                Round round = new Round(id, roundNumber);
                 roundList.add(round);
             }
         } catch (Exception e) {
@@ -36,14 +36,11 @@ public class RoundDAO extends DAO {
 
     public void addNewRound(Round nextRound) {
         int roundNumber = nextRound.getRoundNumber();
-        int seasonID = nextRound.getSeasonID();
-
-        String sql = "INSERT INTO tblRound (roundNumber, tblSeasonID) VALUES (?, ?)";
+        String sql = "INSERT INTO tblRound (roundNumber, tblSeasonID) VALUES (?, 1)";
 
         try {
             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             ps.setInt(1, roundNumber);
-            ps.setInt(2, seasonID);
             ps.executeUpdate();
 
             ResultSet keys = ps.getGeneratedKeys();

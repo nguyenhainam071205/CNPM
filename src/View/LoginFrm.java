@@ -51,32 +51,33 @@ public class LoginFrm extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
     }
 
-    public String getUsername() { return txtUsername.getText(); }
-    public String getPassword() { return new String(txtPassword.getPassword()); }
+    public String getUsername() {
+        return txtUsername.getText();
+    }
+
+    public String getPassword() {
+        char[] passwordChars = txtPassword.getPassword();
+        return new String(passwordChars);
+    }
 
     public void btnLoginClick() {
         String username = getUsername();
         String password = getPassword();
 
         User user = new User(username, password);
-        UserDAO userDAO = new UserDAO();
 
-        boolean isSuccess = userDAO.checkLogin(user);
-        if(isSuccess && user.getRole().equals("Trọng tài trưởng")) {
-            ChiefArbiterHomeFrm homeFrm = new ChiefArbiterHomeFrm(user);
-            homeFrm.setVisible(true);
+        UserDAO userDAO = new UserDAO();
+        boolean isValid = userDAO.checkLogin(user);
+        if(isValid && user.getRole().equals("Trọng tài trưởng")) {
+            ChiefArbiterHomeFrm chiefArbiterHomeFrm = new ChiefArbiterHomeFrm(user);
+            chiefArbiterHomeFrm.setVisible(true);
             this.dispose();
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == btnLogin) {
             btnLoginClick();
         }
-    }
-
-    public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
     }
 }

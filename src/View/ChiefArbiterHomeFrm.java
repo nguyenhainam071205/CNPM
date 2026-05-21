@@ -12,7 +12,11 @@ public class ChiefArbiterHomeFrm extends JFrame implements ActionListener {
     private final JButton btnSchedule = new JButton("Schedule");
     private final JButton btnCancel = new JButton("Cancel");
 
+    private User user;
+
     public ChiefArbiterHomeFrm(User user) {
+        this.user = user;
+
         setTitle("Chief Arbiter Home");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
@@ -23,7 +27,7 @@ public class ChiefArbiterHomeFrm extends JFrame implements ActionListener {
         JLabel lblHeader = new JLabel("Chief Arbiter Home", SwingConstants.CENTER);
         lblHeader.setFont(lblHeader.getFont().deriveFont(Font.BOLD, 24f));
 
-        lblFullName = new JLabel("Full name: " + user.getFullName(), SwingConstants.CENTER);
+        lblFullName = new JLabel("Full name: " + user.getFullname(), SwingConstants.CENTER);
         lblFullName.setFont(lblFullName.getFont().deriveFont(Font.PLAIN, 16f));
 
         JPanel centerPanel = new JPanel();
@@ -52,7 +56,7 @@ public class ChiefArbiterHomeFrm extends JFrame implements ActionListener {
     }
 
     public void btnScheduleClick() {
-        SelectRoundFrm selectRoundFrm = new SelectRoundFrm();
+        SelectRoundFrm selectRoundFrm = new SelectRoundFrm(user);
         selectRoundFrm.setVisible(true);
         this.dispose();
     }
@@ -68,7 +72,7 @@ public class ChiefArbiterHomeFrm extends JFrame implements ActionListener {
         if(e.getSource() == btnSchedule) {
             btnScheduleClick();
         } else if(e.getSource() == btnCancel) {
-           btnCancelClick();
+            btnCancelClick();
         }
     }
 }

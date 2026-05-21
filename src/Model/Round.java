@@ -8,35 +8,31 @@ public class Round {
     private int seasonID;
     private List<Match> matchList;
 
-    public int getId() {
-        return id;
+    public Round(int id, int roundNumber) {
+        this.id = id;
+        this.roundNumber = roundNumber;
+    }
+
+    public Round(int roundNumber, List<Match> matchList, int seasonID) {
+        this.roundNumber = roundNumber;
+        this.matchList = matchList;
+        this.seasonID = seasonID;
+
     }
 
     public void setId(int id) {
         this.id = id;
     }
 
+    public int getId() {
+        return id;
+    }
+
     public int getRoundNumber() {
         return roundNumber;
     }
 
-    public void setRoundNumber(int roundNumber) {
-        this.roundNumber = roundNumber;
-    }
-
-    public int getSeasonID() {
-        return seasonID;
-    }
-
-    public void setSeasonID(int seasonID) {
-        this.seasonID = seasonID;
-    }
-
     public List<Match> getMatchList() {
         return matchList;
-    }
-
-    public void setMatchList(List<Match> matchList) {
-        this.matchList = matchList;
     }
 }

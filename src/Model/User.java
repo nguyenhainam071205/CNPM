@@ -1,14 +1,27 @@
 package Model;
 
 public class User {
+    private int id;
     private String username;
     private String password;
-    private String fullName;
     private String role;
+    private String fullname;
 
     public User(String username, String password) {
         this.username = username;
         this.password = password;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
     }
 
     public String getUsername() {
@@ -19,19 +32,11 @@ public class User {
         return password;
     }
 
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public String getFullname() {
+        return fullname;
     }
 
     public String getRole() {
         return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
     }
 }

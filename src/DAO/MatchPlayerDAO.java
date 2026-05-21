@@ -20,7 +20,7 @@ public class MatchPlayerDAO extends DAO {
                 PreparedStatement ps = connection.prepareStatement(sql);
                 ps.setInt(1, matchPlayer.getPlayer().getId());
                 ps.setString(2, matchPlayer.getColorOfChess());
-                ps.setNull(3, java.sql.Types.FLOAT);     
+                ps.setNull(3, java.sql.Types.FLOAT);
                 ps.setNull(4, java.sql.Types.FLOAT);
                 ps.setInt(5, match.getId());
                 ps.executeUpdate();

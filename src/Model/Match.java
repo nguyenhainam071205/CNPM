@@ -7,6 +7,11 @@ public class Match {
     private String tableName;
     private List<MatchPlayer> matchPlayerList;
 
+    public Match(String tableName, List<MatchPlayer> matchPlayerList) {
+        this.tableName = tableName;
+        this.matchPlayerList = matchPlayerList;
+    }
+
     public int getId() {
         return id;
     }

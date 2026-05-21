@@ -6,6 +6,7 @@ import Model.Round;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MatchDAO extends DAO {
@@ -14,9 +15,10 @@ public class MatchDAO extends DAO {
     }
 
     public void addNewMatchList(Round nextRound) {
-        String sql = "INSERT INTO tblMatch (tableName, tblRoundID) VALUES (?, ?)";
-
+        int roundID = nextRound.getId();
         List<Match> matchList = nextRound.getMatchList();
+
+        String sql = "insert into tblMatch(tableName, tblRoundID) values (?, ?)";
 
         try {
             for (Match match : matchList) {
@@ -33,5 +35,7 @@ public class MatchDAO extends DAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+
     }
 }

@@ -8,12 +8,10 @@ public class DAO {
     private String stringURL = "jdbc:mysql://localhost:3306/chess_tournament";
     private String user = "root";
     private String password = "namdeptraivcl1@.";
-
     public DAO() {
         try {
             connection = DriverManager.getConnection(stringURL, user, password);
-        } catch (Exception e) {
-            System.out.println("Error");
+        } catch(Exception e) {
             e.printStackTrace();
         }
     }

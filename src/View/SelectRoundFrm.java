@@ -2,6 +2,7 @@ package View;
 
 import DAO.RoundDAO;
 import Model.Round;
+import Model.User;
 
 import java.awt.event.ActionEvent;
 import java.util.List;
@@ -13,12 +14,15 @@ import java.awt.event.ActionListener;
 
 public class SelectRoundFrm extends JFrame implements ActionListener {
     private final JComboBox<String> cbRound = new JComboBox<>();
-    private final JButton btnOpenSchedule = new JButton("Tiếp tục");
+    private final JButton btnNext = new JButton("Tiếp tục");
     private final JButton btnCancel = new JButton("Cancel");
 
+    private User user;
     private List<Round> roundList;
 
-    public SelectRoundFrm() {
+    public SelectRoundFrm(User user) {
+        this.user = user;
+
         setTitle("Chọn vòng đấu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
@@ -43,10 +47,10 @@ public class SelectRoundFrm extends JFrame implements ActionListener {
         centerPanel.add(selectionPanel);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
-        btnOpenSchedule.setPreferredSize(new Dimension(120, 36));
+        btnNext.setPreferredSize(new Dimension(120, 36));
         btnCancel.setPreferredSize(new Dimension(120, 36));
-        buttonPanel.add(btnOpenSchedule);
-        btnOpenSchedule.addActionListener(this);
+        buttonPanel.add(btnNext);
+        btnNext.addActionListener(this);
         buttonPanel.add(btnCancel);
         btnCancel.addActionListener(this);
 
@@ -63,38 +67,38 @@ public class SelectRoundFrm extends JFrame implements ActionListener {
 
     public void loadRoundList() {
         RoundDAO roundDAO = new RoundDAO();
-        this.roundList = roundDAO.getRoundList();
+        roundList = roundDAO.getRoundList();
 
-        int n = this.roundList.size() + 1;
-        String[] roundNames = new String[n];
+        int n = roundList.size();
+        String[] roundNames = new String[n + 1];
         roundNames[0] = "Chưa có vòng đấu nào";
-        for(int i = 1; i < n; i++) {
+        for(int i = 1; i <= n; i++) {
             String roundName = "Vòng đấu " + roundList.get(i - 1).getRoundNumber();
             roundNames[i] = roundName;
         }
 
-        cbRound.setModel(new DefaultComboBoxModel<>(roundNames));
+        this.cbRound.setModel(new DefaultComboBoxModel<>(roundNames));
     }
-
-    public void btnOpenScheduleClick() {
-        int selectedIndex = cbRound.getSelectedIndex();
+    
+    public void btnNextClick() {
+        int selectedIndex = this.cbRound.getSelectedIndex();
         Round selectedRound = roundList.get(selectedIndex - 1);
 
-        TemporaryStandingFrm temporaryStandingFrm = new TemporaryStandingFrm(selectedRound);
+        TemporaryStandingFrm temporaryStandingFrm = new TemporaryStandingFrm(selectedRound, user);
         temporaryStandingFrm.setVisible(true);
         this.dispose();
     }
 
     public void btnCancelClick() {
-        ChiefArbiterHomeFrm homeFrm = new ChiefArbiterHomeFrm(null);
-        homeFrm.setVisible(true);
+        ChiefArbiterHomeFrm chiefArbiterHomeFrm = new ChiefArbiterHomeFrm(user);
+        chiefArbiterHomeFrm.setVisible(false);
         this.dispose();
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if(e.getSource() == btnOpenSchedule) {
-            btnOpenScheduleClick();
+        if(e.getSource() == btnNext) {
+            btnNextClick();
         } else if(e.getSource() == btnCancel) {
             btnCancelClick();
         }

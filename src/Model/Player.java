@@ -9,14 +9,17 @@ public class Player {
     protected float eloCoefficient;
     protected int isUnpaired;
 
-    public Player(int id, String name, String nationality, String notes, int yearOfBirth, float eloCoefficient, int isUnpaired) {
+    public Player(int id, String name, String nationality, int yearOfBirth, float eloCoefficient) {
         this.id = id;
         this.name = name;
         this.nationality = nationality;
-        this.notes = notes;
         this.yearOfBirth = yearOfBirth;
         this.eloCoefficient = eloCoefficient;
-        this.isUnpaired = isUnpaired;
+    }
+
+    public Player(int id, String name) {
+        this.id = id;
+        this.name = name;
     }
 
     public int getId() {
@@ -33,5 +36,9 @@ public class Player {
 
     public int getYearOfBirth() {
         return yearOfBirth;
+    }
+
+    public float getEloCoefficient() {
+        return eloCoefficient;
     }
 }

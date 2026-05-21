@@ -1,6 +1,5 @@
 package View;
 
-import DAO.PlayerDAO;
 import DAO.PlayerStatDAO;
 import Model.*;
 
@@ -20,10 +19,12 @@ public class TemporaryStandingFrm extends JFrame implements ActionListener {
     private final DefaultTableModel rankingTableModel;
     private final JScrollPane rankingScrollPane;
 
-    private Round selectedRound;
-
-    public TemporaryStandingFrm(Round selectedRound) {
-        this.selectedRound = selectedRound;
+    private List<PlayerStat> playerList;
+    private Round selectRound;
+    private User user;
+    public TemporaryStandingFrm(Round selectRound, User user) {
+        this.selectRound = selectRound;
+        this.user = user;
 
         setTitle("Bảng xếp hạng tạm thời");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -32,7 +33,7 @@ public class TemporaryStandingFrm extends JFrame implements ActionListener {
         JPanel mainPanel = new JPanel(new BorderLayout(0, 15));
         mainPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        String titleText = "Bảng xếp hạng sau vòng đấu " + selectedRound.getRoundNumber();
+        String titleText = "Bảng xếp hạng sau vòng đấu ";
         JLabel lblTitle = new JLabel(titleText, SwingConstants.CENTER);
         lblTitle.setFont(lblTitle.getFont().deriveFont(Font.BOLD, 22f));
 
@@ -69,94 +70,90 @@ public class TemporaryStandingFrm extends JFrame implements ActionListener {
 
         add(mainPanel);
         setPreferredSize(new Dimension(1080, 480));
-        loadLeaderboard(selectedRound);
         pack();
         setLocationRelativeTo(null);
+
+        loadTemporaryStanding();
     }
 
-    private void loadLeaderboard(Round selectedRound) {
+    public void loadTemporaryStanding() {
         PlayerStatDAO playerStatDAO = new PlayerStatDAO();
-        List<PlayerStat> playerStats = playerStatDAO.getPlayerList(selectedRound);
+        playerList = playerStatDAO.getPlayerList(selectRound);
 
-        Object[][] rows = new Object[playerStats.size()][7];
-        for (int i = 0; i < playerStats.size(); i++) {
-            PlayerStat ps = playerStats.get(i);
+        int n = playerList.size();
+        Object[][] rows = new Object[n][7];
+
+        for(int i = 0; i < n; i++) {
+            PlayerStat playerStat = playerList.get(i);
+
             rows[i][0] = i + 1;
-            rows[i][1] = ps.getName();
-            rows[i][2] = ps.getYearOfBirth();
-            rows[i][3] = ps.getNationality();
-            rows[i][4] = ps.getTotalScore();
-            rows[i][5] = ps.getTotalOpponentScore();
-            rows[i][6] = ps.getInstantEloCoefficient();
+            rows[i][1] = playerStat.getName();
+            rows[i][2] = playerStat.getYearOfBirth();
+            rows[i][3] = playerStat.getNationality();
+            rows[i][4] = playerStat.getTotalScore();
+            rows[i][5] = playerStat.getTotalOpponentScore();
+            rows[i][6] = playerStat.getInstantEloCoefficient();
         }
-        setRankingData(rows);
-    }
 
-    public void setRankingData(Object[][] rows) {
         for (Object[] row : rows) {
             rankingTableModel.addRow(row);
         }
     }
 
-    public boolean hasMet(List<Player> opponents, Player p) {
+    public boolean hasMet(List<PlayerStat> opponents, Player p) {
         for(Player player : opponents) {
             if(player.getId() == p.getId()) return true;
         }
         return false;
     }
 
-    public Round autoPairing(Round selectedRound) {
-        PlayerDAO playerDAO = new PlayerDAO();
+    public Round autoPairing() {
         PlayerStatDAO playerStatDAO = new PlayerStatDAO();
-        List<PlayerStat> temporaryStanding = playerStatDAO.getPlayerList(selectedRound);
+        Set<PlayerStat> paired = new HashSet<>();
+        List<Match> matchList = new ArrayList<>();
+        int tableNumber = 1;
 
-        Set<Player> paired = new HashSet<Player>();
-        List<Match> newMatchList = new ArrayList<Match>();
-        int tableName = 1;
-        
-        int n = temporaryStanding.size();
+        int n = playerList.size();
         for(int i = 0; i < n; i++) {
-            PlayerStat player1 = temporaryStanding.get(i);
+            PlayerStat player1 = playerList.get(i);
             if(paired.contains(player1)) continue;
 
-            List<Player> player1Opponents = playerDAO.getMetOpponents(player1, selectedRound);
+            List<PlayerStat> player1Opponents = playerStatDAO.getMetOpponents(player1, selectRound);
             for(int j = i + 1; j < n; j++) {
-                PlayerStat player2 = temporaryStanding.get(j);
+                PlayerStat player2 = playerList.get(j);
                 if(paired.contains(player2)) continue;
                 if(hasMet(player1Opponents, player2)) continue;
 
-                MatchPlayer mp1 = new MatchPlayer(player1, "White");
-                MatchPlayer mp2 = new MatchPlayer(player2, "Black");
-                List<MatchPlayer> matchPlayerList = new ArrayList<MatchPlayer>();
-                matchPlayerList.add(mp1);
-                matchPlayerList.add(mp2);
+                MatchPlayer matchPlayer1 = new MatchPlayer(player1, "White");
+                MatchPlayer matchPlayer2 = new MatchPlayer(player2, "Black");
+                List<MatchPlayer> matchPlayerList = new ArrayList<>();
+                matchPlayerList.add(matchPlayer1);
+                matchPlayerList.add(matchPlayer2);
 
-                Match match = new Match();
-                match.setTableName("Bàn " + tableName);
-                tableName++;
-                match.setMatchPlayerList(matchPlayerList);
+                String tableName = String.format("Bàn %02d", tableNumber);
+                Match match = new Match(tableName, matchPlayerList);
+                matchList.add(match);
 
-                newMatchList.add(match);
                 paired.add(player1);
                 paired.add(player2);
+                tableNumber++;
+
                 break;
             }
         }
 
-        Round nextRound = new Round();
-        nextRound.setRoundNumber(selectedRound.getRoundNumber() + 1);
-        nextRound.setSeasonID(selectedRound.getSeasonID());
-        nextRound.setMatchList(newMatchList);
+        Round nextRound = new Round(selectRound.getRoundNumber() + 1, matchList, 1);
 
         return nextRound;
     }
 
     public void BtnArrangePairingClick() {
-        Round nextRound = autoPairing(selectedRound);
-        PairingResultFrm pairingResultFrm = new PairingResultFrm(selectedRound, nextRound);
+        Round nextRound = autoPairing();
+        PairingResultFrm pairingResultFrm = new PairingResultFrm(nextRound, selectRound, user);
         pairingResultFrm.setVisible(true);
         this.dispose();
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == btnArrangePairing) {
